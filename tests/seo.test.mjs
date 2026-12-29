@@ -6,6 +6,20 @@ import { fileURLToPath } from 'node:url';
 
 const projectDir = fileURLToPath(new URL('../', import.meta.url));
 const serverPath = fileURLToPath(new URL('../server.mjs', import.meta.url));
+const seoTitle = 'Консультация таролога онлайн и расклады Таро — Виктория';
+const seoDescription = 'Консультации таролога Виктории: расклады Таро на любовь, отношения, работу и жизненные ситуации. Нумерология и Матрица Судьбы. Запись онлайн.';
+
+function assertSeoMetadata(html) {
+  assert.equal((html.match(/<title>/g) || []).length, 1);
+  assert.ok(html.includes(`<title>${seoTitle}</title>`), 'Expected the approved page title');
+  assert.equal((html.match(/name="description"/g) || []).length, 1);
+  assert.ok(html.includes(`<meta name="description" content="${seoDescription}">`), 'Expected the approved description without prices or duration');
+  assert.equal((html.match(/property="og:title"/g) || []).length, 1);
+  assert.equal((html.match(/property="og:description"/g) || []).length, 1);
+  assert.ok(html.includes(`<meta property="og:title" content="${seoTitle}">`), 'Open Graph title must match the page title');
+  assert.ok(html.includes(`<meta property="og:description" content="${seoDescription}">`), 'Open Graph description must match the page description');
+  assert.ok(html.includes('<meta property="og:image:alt" content="Карты Таро. Виктория: консультации Таро онлайн, нумерология и Матрица Судьбы.">'), 'Expected the approved Open Graph image description');
+}
 
 async function freePort() {
   const probe = createServer();
@@ -55,11 +69,9 @@ test('pre-launch mode keeps the page out of the index and has no sitemap', async
     assert.equal((html.match(/rel="canonical"/g) || []).length, 1);
     assert.match(html, /rel="canonical" href="https:\/\/www\.vektortaro\.com\/"/);
     assert.equal((html.match(/<h1\b/g) || []).length, 1);
-    assert.match(html, /<h1 id="hero-title" class="eyebrow">[\s\S]*?Виктория · консультации Таро онлайн<\/h1>/);
+    assert.match(html, /<h1 id="hero-title" class="eyebrow">[\s\S]*?Виктория · консультация таролога онлайн<\/h1>/);
     assert.match(html, /<p class="hero-slogan">Посмотреть на ситуацию <em>с другой стороны\.<\/em><\/p>/);
-    assert.match(html, /<title>Консультации Таро онлайн, нумерология — Виктория<\/title>/);
-    assert.equal((html.match(/<title>/g) || []).length, 1);
-    assert.equal((html.match(/name="description"/g) || []).length, 1);
+    assertSeoMetadata(html);
     assert.match(html, /<meta property="og:type" content="website">/);
     assert.match(html, /<meta property="og:locale" content="ru_RU">/);
     assert.match(html, /<meta property="og:url" content="https:\/\/www\.vektortaro\.com\/">/);
@@ -89,8 +101,7 @@ test('launch mode serves configured contacts, canonical URL and sitemap', async 
     assert.match(html, /content="index,follow"/);
     assert.equal((html.match(/rel="canonical"/g) || []).length, 1);
     assert.match(html, /rel="canonical" href="https:\/\/www\.vektortaro\.com\/"/);
-    assert.match(html, /<meta property="og:title" content="Консультации Таро онлайн, нумерология — Виктория">/);
-    assert.match(html, /<meta property="og:description" content="Онлайн-консультации Таро с Викторией:/);
+    assertSeoMetadata(html);
     assert.match(html, /rel="icon" type="image\/png" sizes="64x64" href="favicon-64\.png"/);
     assert.match(html, /href="https:\/\/t\.me\/new_profile" data-contact="telegram" target="_blank"/);
     assert.equal((html.match(/href="https:\/\/t\.me\/new_bot" data-contact="instagram"/g) || []).length, 1);
@@ -110,5 +121,60 @@ test('launch mode serves configured contacts, canonical URL and sitemap', async 
     const sitemap = await fetch(`${base}/sitemap.xml`);
     assert.equal(sitemap.status, 200);
     assert.match(await sitemap.text(), /<loc>https:\/\/www\.vektortaro\.com\/<\/loc>/);
+  });
+});
+
+test('approved SEO headings, FAQ and image descriptions are present on the served page', async () => {
+  await withServer({ INDEXING_ENABLED: 'true', PUBLIC_SITE_URL: 'https://www.vektortaro.com/' }, async base => {
+    const response = await fetch(base);
+    assert.equal(response.status, 200);
+    const html = await response.text();
+    assert.equal((html.match(/<h1\b/g) || []).length, 1);
+    assert.match(html, /<h1 id="hero-title" class="eyebrow">[\s\S]*?Виктория · консультация таролога онлайн<\/h1>/);
+
+    const expectedHeadings = [
+      ['requests-title', 'С какими вопросами приходят к тарологу'],
+      ['about-title', 'Я Виктория, таролог'],
+      ['services-title', 'Таро и нумерология: услуги и стоимость'],
+      ['how-title', 'Как записаться на консультацию Таро'],
+      ['faq-title', 'Частые вопросы о консультациях Таро и нумерологии']
+    ];
+    for (const [id, heading] of expectedHeadings) {
+      assert.ok(html.includes(`<h2 id="${id}">${heading}</h2>`), `Missing heading: ${id}`);
+    }
+    assert.ok(html.includes('<h3>Онлайн-консультация Таро</h3>'));
+    assert.ok(html.includes('<h3>Нумерология</h3>'));
+    assert.ok(html.includes('<h3>Матрица Судьбы</h3>'));
+    assert.ok(html.includes('Расклад на картах Таро с пояснениями по вашему вопросу.'));
+
+    const questions = [
+      'Как проходит расклад Таро онлайн?',
+      'Сколько стоит консультация таролога?',
+      'Какие вопросы можно задать тарологу?',
+      'Можно ли заказать расклад Таро на один вопрос?',
+      'Какие данные нужны для нумерологии?'
+    ];
+    assert.equal((html.match(/<details>/g) || []).length, questions.length);
+    for (const question of questions) {
+      assert.ok(html.includes(`<details><summary>${question}`), `Missing FAQ: ${question}`);
+    }
+    assert.ok(html.includes('Консультация стоит 25 € и обычно длится 30–45 минут.'));
+    assert.ok(html.includes('Да. Фото расклада с описанием стоит 5 €.'));
+    assert.doesNotMatch(html, /гадани/iu, 'The topic of fortune telling is pending approval');
+
+    const images = [
+      ['assets/tarot-world-v2.jpg', 'Карта Таро с изображением Земли', 'Символика карт Таро'],
+      ['assets/tarot-wheel-v2.jpg', 'Карта Таро с золотым колесом и фазами Луны', 'Символы старших арканов Таро'],
+      ['assets/tarot-empress-v2.jpg', 'Карта Таро с изображением женщины на троне', 'Иллюстрация старшего аркана Таро'],
+      ['assets/viktoria-photo-source.png', 'Таролог Виктория с картами для расклада Таро', 'Расклад Таро с тарологом Викторией']
+    ];
+    const imageTags = html.match(/<img\b[^>]*>/g) || [];
+    for (const [src, alt, title] of images) {
+      const tags = imageTags.filter(tag => tag.includes(`src="${src}"`));
+      assert.equal(tags.length, 1, `Expected one image: ${src}`);
+      assert.ok(tags[0].includes(`alt="${alt}"`), `Missing alt: ${src}`);
+      assert.ok(tags[0].includes(`title="${title}"`), `Missing title: ${src}`);
+      assert.equal((await fetch(`${base}/${src}`, { method: 'HEAD' })).status, 200, `Image is not served: ${src}`);
+    }
   });
 });
