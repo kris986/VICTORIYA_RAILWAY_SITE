@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const projectDir = fileURLToPath(new URL('../', import.meta.url));
 const serverPath = fileURLToPath(new URL('../server.mjs', import.meta.url));
-const seoTitle = 'Консультация таролога онлайн и расклады Таро — Виктория';
+const seoTitle = 'Консультация таролога онлайн: расклад Таро с Викторией';
 const seoDescription = 'Консультации таролога Виктории: расклады Таро на любовь, отношения, работу и жизненные ситуации. Нумерология и Матрица Судьбы. Запись онлайн.';
 
 function assertSeoMetadata(html) {
