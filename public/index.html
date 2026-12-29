@@ -62,9 +62,24 @@
           <path d="M-20 298H90C188 298 201 298 300 298C399 298 412 298 510 298H620"/>
           <path d="M-20 423H112C209 423 205 352 300 352C395 352 390 423 489 423H620"/>
         </svg>
-        <div class="art-card art-card-back"><img src="assets/tarot-world-v2.jpg" alt="Карта Таро с изображением Земли" title="Символика карт Таро" width="1024" height="1536"></div>
-        <div class="art-card art-card-middle"><img src="assets/tarot-wheel-v2.jpg" alt="Карта Таро с золотым колесом и фазами Луны" title="Символы старших арканов Таро" width="1024" height="1536"></div>
-        <div class="art-card art-card-front"><img src="assets/tarot-empress-v2.jpg" alt="Карта Таро с изображением женщины на троне" title="Иллюстрация старшего аркана Таро" width="1024" height="1536"></div>
+        <div class="art-card art-card-back">
+          <picture>
+            <source type="image/avif" srcset="assets/tarot-world-v2-320.avif 320w, assets/tarot-world-v2-480.avif 480w, assets/tarot-world-v2-640.avif 640w" sizes="(max-width: 620px) 150px, (max-width: 850px) 130px, (max-width: 1100px) 160px, 193px">
+            <img src="assets/tarot-world-v2-640.jpg" alt="Карта Таро с изображением Земли" title="Символика карт Таро" width="640" height="960">
+          </picture>
+        </div>
+        <div class="art-card art-card-middle">
+          <picture>
+            <source type="image/avif" srcset="assets/tarot-wheel-v2-320.avif 320w, assets/tarot-wheel-v2-480.avif 480w, assets/tarot-wheel-v2-640.avif 640w" sizes="(max-width: 620px) 150px, (max-width: 850px) 130px, (max-width: 1100px) 160px, 193px">
+            <img src="assets/tarot-wheel-v2-640.jpg" alt="Карта Таро с золотым колесом и фазами Луны" title="Символы старших арканов Таро" width="640" height="960">
+          </picture>
+        </div>
+        <div class="art-card art-card-front">
+          <picture>
+            <source type="image/avif" srcset="assets/tarot-empress-v2-320.avif 320w, assets/tarot-empress-v2-480.avif 480w, assets/tarot-empress-v2-640.avif 640w" sizes="(max-width: 620px) 150px, (max-width: 850px) 130px, (max-width: 1100px) 160px, 193px">
+            <img src="assets/tarot-empress-v2-640.jpg" alt="Карта Таро с изображением женщины на троне" title="Иллюстрация старшего аркана Таро" width="640" height="960">
+          </picture>
+        </div>
       </div>
     </section>
 
@@ -85,13 +100,18 @@
 
     <section class="section about" id="about" aria-labelledby="about-title">
       <div class="shell about-grid">
-        <div class="about-art"><img src="assets/viktoria-photo-source.png" alt="Таролог Виктория с картами для расклада Таро" title="Расклад Таро с тарологом Викторией" width="1152" height="1486" loading="lazy"></div>
+        <div class="about-art">
+          <picture>
+            <source type="image/avif" srcset="assets/viktoria-photo-480.avif 480w, assets/viktoria-photo-768.avif 768w, assets/viktoria-photo-1152.avif 1152w" sizes="(max-width: 620px) calc(112vw - 40px), (max-width: 850px) calc(50vw - 40px), (max-width: 1100px) calc(50vw - 58px), (max-width: 1528px) calc(46vw - 44px), 660px">
+            <img src="assets/viktoria-photo-1152.jpg" alt="Таролог Виктория с картами для расклада Таро" title="Расклад Таро с тарологом Викторией" width="1152" height="1486" loading="lazy" decoding="async">
+          </picture>
+        </div>
         <div class="about-copy">
           <p class="kicker">02 / Знакомство</p>
           <h2 id="about-title">Я Виктория, таролог</h2>
           <p>Перед раскладом я уточняю ваш вопрос. Во время консультации объясняю значение карт и то, как они связаны с вашей ситуацией.</p>
           <p>Я работаю с разными колодами, чаще всего с Марсельским Таро. Ещё провожу разборы по нумерологии и методу «Матрица Судьбы».</p>
-          <p class="about-statement">Итоговый выбор всегда остаётся за вами.</p>
+          <p class="about-statement">Мне важно, чтобы после консультации вы лучше понимали свою ситуацию и могли принять собственное решение.</p>
         </div>
       </div>
     </section>
@@ -153,7 +173,7 @@
 
     <section class="contact" id="channels" aria-labelledby="contact-title">
       <div class="shell contact-grid">
-        <div><p class="kicker">06 / Следующий шаг</p><h2 id="contact-title">Начнём с вашего вопроса.</h2><p>Напишите несколько слов о том, что сейчас важно. Вместе выберем подходящий формат консультации.</p></div>
+        <div><p class="kicker">06 / Следующий шаг</p><h2 id="contact-title">Задайте вопрос картам Таро.</h2><p>Напишите мне, если хотите обсудить свою ситуацию или записаться на расклад Таро онлайн. Я отвечу на ваши вопросы о консультации.</p></div>
         <div class="channel-panel"><p>Выберите удобный мессенджер</p><a class="channel-button" href="https://t.me/viktoria_tarotreader" data-contact="telegram" target="_blank" rel="noopener noreferrer">Продолжить в Telegram <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></a><a class="channel-button channel-outline" href="https://www.instagram.com/viktoria_tarotreader" data-contact="instagram" target="_blank" rel="noopener noreferrer">Написать в Instagram <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></a></div>
       </div>
     </section>

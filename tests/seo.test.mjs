@@ -137,7 +137,8 @@ test('approved SEO headings, FAQ and image descriptions are present on the serve
       ['about-title', 'Я Виктория, таролог'],
       ['services-title', 'Таро и нумерология: услуги и стоимость'],
       ['how-title', 'Как записаться на консультацию Таро'],
-      ['faq-title', 'Частые вопросы о консультациях Таро и нумерологии']
+      ['faq-title', 'Частые вопросы о консультациях Таро и нумерологии'],
+      ['contact-title', 'Задайте вопрос картам Таро.']
     ];
     for (const [id, heading] of expectedHeadings) {
       assert.ok(html.includes(`<h2 id="${id}">${heading}</h2>`), `Missing heading: ${id}`);
@@ -155,11 +156,14 @@ test('approved SEO headings, FAQ and image descriptions are present on the serve
       'Сначала мы уточняем ваш вопрос. Можно созвониться по аудио или видео. Если вам удобнее, я отправлю фото или видео расклада с голосовым объяснением.',
       'Консультация стоит 25 € и обычно длится 30–45 минут. Продолжительность зависит от количества вопросов.',
       'Можно обратиться с вопросами о любви и отношениях, работе, выборе профессии, переезде или понимании себя.',
-      'Да. Фото расклада с описанием стоит 5 €.'
+      'Да. Фото расклада с описанием стоит 5 €.',
+      'Напишите мне, если хотите обсудить свою ситуацию или записаться на расклад Таро онлайн. Я отвечу на ваши вопросы о консультации.'
     ];
     for (const copy of approvedCopy) {
       assert.ok(html.includes(`<p>${copy}</p>`) || html.includes(`<p class="hero-lead">${copy}</p>`), `Missing approved text: ${copy}`);
     }
+
+    assert.ok(html.includes('<p class="about-statement">Мне важно, чтобы после консультации вы лучше понимали свою ситуацию и могли принять собственное решение.</p>'));
 
     const questions = [
       'Как проходит расклад Таро онлайн?',
@@ -181,10 +185,10 @@ test('approved SEO headings, FAQ and image descriptions are present on the serve
     assert.ok(fortuneTellingFaq[0].includes('<p>Гаданием часто называют расклад на картах Таро. На консультации мы сначала обсуждаем ваш вопрос, затем я делаю расклад и объясняю карты. Что делать дальше, решаете вы.</p>'));
 
     const images = [
-      ['assets/tarot-world-v2.jpg', 'Карта Таро с изображением Земли', 'Символика карт Таро'],
-      ['assets/tarot-wheel-v2.jpg', 'Карта Таро с золотым колесом и фазами Луны', 'Символы старших арканов Таро'],
-      ['assets/tarot-empress-v2.jpg', 'Карта Таро с изображением женщины на троне', 'Иллюстрация старшего аркана Таро'],
-      ['assets/viktoria-photo-source.png', 'Таролог Виктория с картами для расклада Таро', 'Расклад Таро с тарологом Викторией']
+      ['assets/tarot-world-v2-640.jpg', 'Карта Таро с изображением Земли', 'Символика карт Таро'],
+      ['assets/tarot-wheel-v2-640.jpg', 'Карта Таро с золотым колесом и фазами Луны', 'Символы старших арканов Таро'],
+      ['assets/tarot-empress-v2-640.jpg', 'Карта Таро с изображением женщины на троне', 'Иллюстрация старшего аркана Таро'],
+      ['assets/viktoria-photo-1152.jpg', 'Таролог Виктория с картами для расклада Таро', 'Расклад Таро с тарологом Викторией']
     ];
     const imageTags = html.match(/<img\b[^>]*>/g) || [];
     for (const [src, alt, title] of images) {
@@ -194,5 +198,53 @@ test('approved SEO headings, FAQ and image descriptions are present on the serve
       assert.ok(tags[0].includes(`title="${title}"`), `Missing title: ${src}`);
       assert.equal((await fetch(`${base}/${src}`, { method: 'HEAD' })).status, 200, `Image is not served: ${src}`);
     }
+  });
+});
+
+test('responsive AVIF images and lightweight JPEG fallbacks are available within size budgets', async () => {
+  await withServer({}, async base => {
+    const response = await fetch(base);
+    assert.equal(response.status, 200);
+    const html = await response.text();
+    const pictures = html.match(/<picture>[\s\S]*?<\/picture>/g) || [];
+    assert.equal(pictures.length, 4);
+
+    const cards = ['tarot-world-v2', 'tarot-wheel-v2', 'tarot-empress-v2'];
+    const groups = [
+      ...cards.map(stem => ({ stem, widths: [320, 480, 640], fallbackWidth: 640,
+        sizes: '(max-width: 620px) 150px, (max-width: 850px) 130px, (max-width: 1100px) 160px, 193px', lazy: false })),
+      { stem: 'viktoria-photo', widths: [480, 768, 1152], fallbackWidth: 1152,
+        sizes: '(max-width: 620px) calc(112vw - 40px), (max-width: 850px) calc(50vw - 40px), (max-width: 1100px) calc(50vw - 58px), (max-width: 1528px) calc(46vw - 44px), 660px', lazy: true }
+    ];
+    const totals = { small: 0, medium: 0, large: 0, fallback: 0 };
+
+    async function assetSize(path, contentType) {
+      const asset = await fetch(`${base}/${path}`, { method: 'HEAD' });
+      assert.equal(asset.status, 200, `Missing image: ${path}`);
+      assert.equal(asset.headers.get('content-type'), contentType, `Incorrect MIME type: ${path}`);
+      const length = Number(asset.headers.get('content-length'));
+      assert.ok(Number.isInteger(length) && length > 0, `Empty image: ${path}`);
+      return length;
+    }
+
+    for (const { stem, widths, fallbackWidth, sizes, lazy } of groups) {
+      const fallback = `assets/${stem}-${fallbackWidth}.jpg`;
+      const picture = pictures.find(markup => markup.includes(`src="${fallback}"`));
+      assert.ok(picture, `Missing responsive markup: ${stem}`);
+      const srcset = widths.map(width => `assets/${stem}-${width}.avif ${width}w`).join(', ');
+      assert.ok(picture.includes(`<source type="image/avif" srcset="${srcset}" sizes="${sizes}">`), `Wrong srcset or sizes: ${stem}`);
+      assert.equal(picture.includes('loading="lazy"'), lazy, `Wrong loading mode: ${stem}`);
+      for (const [index, width] of widths.entries()) {
+        const bucket = ['small', 'medium', 'large'][index];
+        totals[bucket] += await assetSize(`assets/${stem}-${width}.avif`, 'image/avif');
+      }
+      totals.fallback += await assetSize(fallback, 'image/jpeg');
+    }
+
+    assert.ok(totals.small < 200_000, `Small image set exceeds 200 KB: ${totals.small}`);
+    assert.ok(totals.medium < 350_000, `Medium image set exceeds 350 KB: ${totals.medium}`);
+    assert.ok(totals.large < 600_000, `Large image set exceeds 600 KB: ${totals.large}`);
+    assert.ok(totals.fallback < 1_000_000, `JPEG fallbacks exceed 1 MB: ${totals.fallback}`);
+    assert.doesNotMatch(html, /<img\b[^>]*\bsrc="assets\/(?:tarot-(?:world|wheel|empress)-v2\.jpg|viktoria-photo-source\.png)"/u);
   });
 });
